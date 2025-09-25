@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Results</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .results-container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .results-container h1 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .results-container h2 {
+            border-bottom: 2px solid #ccc;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .results-section {
+            margin-bottom: 30px;
+        }
+        .results-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .result-card {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav>
+            <div class="logo">
+                <a href="index.html">Hacker's Hub</a>
+            </div>
+            <ul class="nav-links">
+                <li><a href="walkthroughs.html">Walkthroughs</a></li>
+                <li><a href="labs.html">Vulnerable Labs</a></li>
+                <li id="nav-profile"><a href="profile.html">Profile</a></li>
+                <li id="nav-logout"><a href="#" id="logout-button">Logout</a></li>
+                <li id="nav-login"><a href="auth.html" class="cta-button">Login / Signup</a></li>
+                <li id="nav-search">
+                    <form id="search-form" action="search-results.html">
+                        <input type="text" name="query" placeholder="Search...">
+                        <button type="submit">Go</button>
+                    </form>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <div class="results-container">
+            <h1>Search Results for "<span id="search-query"></span>"</h1>
+            
+            <div class="results-section">
+                <h2>Walkthroughs</h2>
+                <div id="walkthrough-results" class="results-list">
+                    </div>
+            </div>
+
+            <div class="results-section">
+                <h2>Labs</h2>
+                <div id="lab-results" class="results-list">
+                    </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Hacker's Hub. All rights reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            performSearch();
+            
+            // Conditional Nav Bar Logic
+            const token = localStorage.getItem('token');
+            const navProfile = document.getElementById('nav-profile');
+            const navLogout = document.getElementById('nav-logout');
+            const navLogin = document.getElementById('nav-login');
+            if (token) {
+                if (navProfile) navProfile.style.display = 'block';
+                if (navLogout) navLogout.style.display = 'block';
+                if (navLogin) navLogin.style.display = 'none';
+            } else {
+                if (navProfile) navProfile.style.display = 'none';
+                if (navLogout) navLogout.style.display = 'none';
+                if (navLogin) navLogin.style.display = 'block';
+            }
+        });
+
+        async function performSearch() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const query = urlParams.get('query');
+
+            document.getElementById('search-query').textContent = query;
+            if (!query) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/search?query=${query}`);
+                const { walkthroughs, labs } = await response.json();
+
+                // Display Walkthroughs
+                const walkthroughContainer = document.getElementById('walkthrough-results');
+                walkthroughContainer.innerHTML = '';
+                if (walkthroughs.length > 0) {
+                    walkthroughs.forEach(wt => {
+                        const card = document.createElement('div');
+                        card.className = 'result-card walkthrough-card';
+                        card.innerHTML = `
+                            <h3>Walkthrough: ${wt.title}</h3>
+                            <p>By: ${wt.author.username}</p>
+                            <a href="walkthrough-detail.html?id=${wt._id}">Read More</a>
+                        `;
+                        walkthroughContainer.appendChild(card);
+                    });
+                } else {
+                    walkthroughContainer.innerHTML = '<p>No walkthroughs found matching your query.</p>';
+                }
+
+                // Display Labs
+                const labContainer = document.getElementById('lab-results');
+                labContainer.innerHTML = '';
+                if (labs.length > 0) {
+                    labs.forEach(lab => {
+                        const card = document.createElement('div');
+                        card.className = 'result-card lab-card';
+                        card.innerHTML = `
+                            <h3>Lab: ${lab.title}</h3>
+                            <p>Difficulty: ${lab.difficulty}</p>
+                            <a href="lab-detail.html?id=${lab._id}">View Lab</a>
+                        `;
+                        labContainer.appendChild(card);
+                    });
+                } else {
+                    labContainer.innerHTML = '<p>No labs found matching your query.</p>';
+                }
+
+            } catch (error) {
+                console.error('Error during search:', error);
+                document.getElementById('search-query').textContent = 'Error';
+                document.getElementById('walkthrough-results').innerHTML = '<p>An error occurred while fetching results.</p>';
+                document.getElementById('lab-results').innerHTML = '';
+            }
+        }
+    </script>
+</body>
+</html>

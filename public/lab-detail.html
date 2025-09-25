@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vulnerable Lab</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .lab-detail-container {
+            max-width: 800px;
+            margin: 40px auto;
+            background-color: #fff;
+            padding: 20px 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .lab-detail-container h1 {
+            color: #007bff;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+        .lab-meta {
+            font-style: italic;
+            color: #666;
+            margin-bottom: 20px;
+        }
+        .lab-content {
+            line-height: 1.8;
+        }
+        .start-lab-button {
+            display: inline-block;
+            background: #28a745;
+            color: #fff;
+            padding: 12px 25px;
+            margin-top: 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background 0.3s;
+            cursor: pointer;
+            border: none;
+            font-size: 1rem;
+        }
+        .start-lab-button:hover {
+            background: #218838;
+        }
+        #lab-instructions {
+            margin-top: 40px; 
+            text-align: left;
+        }
+        #lab-instructions h3 {
+             border-bottom: 2px solid #ccc;
+             padding-bottom: 5px;
+             margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav>
+            <div class="logo">
+                <a href="index.html">Hacker's Hub</a>
+            </div>
+            <ul class="nav-links">
+                <li><a href="walkthroughs.html">Walkthroughs</a></li>
+                <li><a href="labs.html">Vulnerable Labs</a></li>
+                <li id="nav-profile"><a href="profile.html">Profile</a></li>
+                <li id="nav-logout"><a href="#" id="logout-button">Logout</a></li>
+                <li id="nav-login"><a href="auth.html" class="cta-button">Login / Signup</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="lab-detail-container">
+            <h1 id="lab-title">Loading...</h1>
+            <p class="lab-meta" id="lab-meta">Loading...</p>
+            
+            <div class="lab-content">
+                <p id="lab-description">Loading...</p>
+            </div>
+            
+            <div id="lab-instructions">
+                <h3>Lab Instructions</h3>
+                <pre id="instructions-text" style="background: #f0f0f0; padding: 15px; border-radius: 5px; white-space: pre-wrap;">Loading...</pre>
+                <a href="#" id="start-lab-link" class="start-lab-button">Start Lab Environment</a>
+            </div>
+
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Hacker's Hub. All rights reserved.</p>
+        <div class="social-links">
+            <a href="#">Twitter</a>
+            <a href="#">GitHub</a>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', fetchLabDetails);
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const labId = urlParams.get('id');
+    const startLabLink = document.getElementById('start-lab-link'); // NEW
+
+    async function fetchLabDetails() {
+        if (!labId) {
+            document.getElementById('lab-title').textContent = 'Lab Not Found';
+            document.getElementById('lab-description').textContent = 'Please select a lab from the list.';
+            return;
+        }
+
+        try {
+            const response = await fetch(`/api/labs/${labId}`);
+            if (!response.ok) {
+                throw new Error('Lab not found.');
+            }
+            const lab = await response.json();
+            
+            document.getElementById('lab-title').textContent = lab.title;
+            document.getElementById('lab-meta').textContent = `Difficulty: ${lab.difficulty} | Tags: ${lab.tags.join(', ')}`;
+            document.getElementById('lab-description').textContent = lab.description;
+            document.getElementById('instructions-text').textContent = lab.instructions || 'No setup instructions provided for this lab.';
+            
+            // CRUCIAL: Set the link to the terminal page
+            startLabLink.href = `lab-terminal.html?id=${labId}`;
+
+        } catch (error) {
+            console.error('Error fetching lab details:', error);
+            document.getElementById('lab-title').textContent = 'Lab Not Found';
+            document.getElementById('lab-description').textContent = 'Could not load lab details.';
+        }
+    }
+    
+    // ... (rest of the script, including conditional nav bar logic) ...
+</script>
+</body>
+</html>

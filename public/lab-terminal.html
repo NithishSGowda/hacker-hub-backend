@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab Environment</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .terminal-container {
+            max-width: 900px;
+            margin: 40px auto;
+            background-color: #333;
+            color: #00ff00;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            font-family: 'Courier New', Courier, monospace;
+            min-height: 600px;
+        }
+        .terminal-header {
+            color: #fff;
+            background-color: #555;
+            padding: 5px;
+            margin: -20px -20px 20px -20px;
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+            font-size: 0.9em;
+        }
+        .terminal-output {
+            white-space: pre-wrap;
+            margin-bottom: 10px;
+        }
+        .terminal-input-line {
+            display: flex;
+        }
+        .terminal-prompt {
+            color: #00ff00;
+            margin-right: 5px;
+        }
+        #lab-title-terminal {
+            color: #ffcc00;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+            text-align: center;
+            border-bottom: 1px dashed #00ff00;
+            padding-bottom: 10px;
+        }
+        #instructions-output {
+            color: #ccc;
+            margin-bottom: 20px;
+        }
+        #instructions-output strong {
+            color: #fff;
+        }
+        /* New: Styling for the command output area */
+        #terminal-history {
+            height: 400px; 
+            overflow-y: auto; 
+            padding-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="terminal-container">
+        <div class="terminal-header">Hacker's Hub Lab Terminal</div>
+        <h2 id="lab-title-terminal">Launching Lab...</h2>
+        
+        <div id="terminal-history">
+            <div class="terminal-output" id="instructions-output">
+                Loading lab instructions...
+            </div>
+            <div class="terminal-output" id="challenge-output">
+                <span class="terminal-prompt">$ Initializing virtual environment... Done.</span>
+            </div>
+        </div>
+        
+        <div class="terminal-input-line">
+            <span class="terminal-prompt" id="current-prompt">hacker@lab:~ $</span>
+            <input type="text" id="command-input" style="background: transparent; border: none; color: #00ff00; width: 100%; outline: none;" placeholder="Type commands or solution here...">
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', fetchLabData);
+
+        const terminalHistory = document.getElementById('terminal-history');
+        const commandInput = document.getElementById('command-input');
+        const currentPrompt = document.getElementById('current-prompt');
+        let labData = null; // To store the fetched lab data
+
+        // Function to scroll the terminal to the bottom
+        const scrollToBottom = () => {
+            terminalHistory.scrollTop = terminalHistory.scrollHeight;
+        };
+        
+        // Function to print a new line to the terminal history
+        const printToTerminal = (content, className = '') => {
+            const outputDiv = document.createElement('div');
+            outputDiv.className = 'terminal-output ' + className;
+            outputDiv.innerHTML = content;
+            terminalHistory.appendChild(outputDiv);
+            scrollToBottom();
+        };
+
+        // Command processing logic
+        const processCommand = (command) => {
+            // First, print the user's input command
+            printToTerminal(`<span class="terminal-prompt">${currentPrompt.textContent}</span> ${command}`);
+
+            const cmd = command.toLowerCase().trim();
+
+            if (cmd === 'help') {
+                printToTerminal("Available commands: **help**, **cat instructions**, **exit**.");
+            } else if (cmd === 'cat instructions') {
+                 printToTerminal(labData.instructions.replace(/\n/g, '<br>') || "No specific instructions provided.");
+            } else if (cmd === 'exit') {
+                printToTerminal("Session terminated. Returning to lab detail page...");
+                setTimeout(() => window.history.back(), 1000);
+            } else if (cmd.startsWith('login')) {
+                 printToTerminal(`Attempting login with payload: ${cmd.substring(6).trim()}... Access Denied.`);
+            } else {
+                printToTerminal(`bash: ${command}: command not found`);
+            }
+        };
+
+        // Event listener for the input field
+        commandInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const command = commandInput.value;
+                commandInput.value = '';
+                if (command.trim() !== '') {
+                    processCommand(command);
+                }
+            }
+        });
+
+
+        // Fetch lab data (mostly unchanged)
+        async function fetchLabData() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const labId = urlParams.get('id');
+
+            if (!labId) {
+                document.getElementById('lab-title-terminal').textContent = 'Error: Lab ID Missing';
+                document.getElementById('instructions-output').textContent = 'Please start the lab from the labs list.';
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/labs/${labId}`);
+                if (!response.ok) throw new Error('Lab not found.');
+                labData = await response.json(); // Store lab data globally
+                
+                document.getElementById('lab-title-terminal').textContent = `Lab: ${labData.title}`;
+                document.getElementById('instructions-output').innerHTML = `
+                    <strong>Lab Description:</strong> ${labData.description}<br><br>
+                    <strong>Instructions:</strong><br> Type 'cat instructions' to view the challenge.<br>Type 'help' for commands.
+                `;
+                scrollToBottom();
+
+            } catch (error) {
+                document.getElementById('lab-title-terminal').textContent = 'Error Loading Lab';
+                document.getElementById('instructions-output').textContent = 'Could not fetch lab details. Check server connection.';
+                console.error('Fetch Error:', error);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,283 @@
+/* Basic Reset and Global Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* --- THEME & BACKGROUND --- */
+body {
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+    background-color: #1a1a1a; 
+    background-image: radial-gradient(rgba(0, 255, 0, 0.08) 1px, transparent 0); 
+    background-size: 40px 40px; 
+    color: #f0f0f0; 
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+    overflow: hidden;
+    padding: 0 20px;
+}
+
+/* --- Global Transition for Smoothness --- */
+.walkthrough-card, .lab-card, .cta-button, .start-lab-button, #logout-button, .card {
+    transition: all 0.3s ease-in-out; 
+}
+
+/* Header & Navigation */
+header {
+    background: #333;
+    color: #fff;
+    padding: 1rem 0;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+header nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1100px;
+    margin: auto;
+    padding: 0 20px;
+}
+
+.logo a {
+    color: #fff;
+    text-decoration: none;
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.nav-links {
+    list-style: none;
+    display: flex;
+    align-items: center;
+}
+
+.nav-links li {
+    margin-left: 20px;
+}
+
+.nav-links a {
+    color: #fff;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+.nav-links a:hover {
+    color: #007bff;
+}
+
+/* Conditional Nav Bar Styling */
+#nav-profile,
+#nav-logout,
+#nav-submit {
+    display: none;
+}
+
+/* Call-to-Action Buttons */
+.cta-button {
+    background: #007bff;
+    padding: 8px 15px;
+    border-radius: 5px;
+}
+
+.cta-button:hover {
+    background: #0056b3;
+    transform: scale(1.05);
+}
+
+/* Sections & General Content */
+section {
+    padding: 60px 0;
+    text-align: center;
+}
+
+section h2 {
+    margin-bottom: 20px;
+    font-size: 2.5rem;
+    border-bottom: 2px solid #ccc;
+    display: inline-block;
+    padding-bottom: 5px;
+}
+
+/* Walkthroughs & Labs Grid (Animated) */
+.walkthroughs-grid, .labs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    margin-top: 40px;
+    text-align: left;
+}
+
+.walkthrough-card, .lab-card {
+    background: #2a2a2a;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    cursor: pointer;
+}
+
+.walkthrough-card:hover, .lab-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 16px rgba(0,255,0,0.2);
+}
+
+.walkthrough-card h3, .lab-card h3 {
+    color: #007bff;
+    margin-bottom: 10px;
+}
+
+.walkthrough-card a, .lab-card a {
+    display: inline-block;
+    background: #007bff;
+    color: #fff;
+    padding: 8px 15px;
+    margin-top: 15px;
+    text-decoration: none;
+    border-radius: 5px;
+    transition: background 0.3s;
+}
+
+.walkthrough-card a:hover, .lab-card a:hover {
+    background: #0056b3;
+}
+
+/* --- FINAL ANIMATED CARD DESIGN (Neon Glow) --- */
+.info-card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 30px;
+    margin-top: 40px;
+    text-align: left;
+    justify-items: center;
+}
+
+.card-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    width: 100%;
+}
+
+.card {
+    width: 320px;
+    height: 300px;
+    background: #07182E; /* Deep Blue/Black Background */
+    position: relative;
+    padding: 25px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+    z-index: 1; 
+    /* Base Shadow for Neon Effect */
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.5); 
+    border: 1px solid #00ff0055; /* Thin initial border */
+    overflow: hidden;
+    cursor: pointer;
+}
+
+/* Hover Effect: Creates the pulsating neon glow */
+.card:hover {
+    box-shadow: 
+        0 0 10px #00ff00, /* Inner Green Glow */
+        0 0 25px #007bff, /* Outer Blue Glow */
+        0 0 50px rgba(0, 255, 0, 0.3); /* Soft distant glow */
+    transform: scale(1.03);
+}
+
+/* Content remains simple, no need for complex pseudo-elements */
+.card-content-wrapper {
+    z-index: 2;
+    position: relative; 
+    padding: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    text-align: center;
+}
+
+.card-title {
+    color: #00ff00; /* Neon green title */
+    font-size: 1.5em;
+    margin-bottom: 10px;
+    border-bottom: 1px solid #444;
+    padding-bottom: 5px;
+    width: 100%;
+}
+
+.card-content-text {
+    color: #ccc;
+    font-size: 1em;
+    text-align: center;
+}
+/* --- END FINAL ANIMATED CARD DESIGN --- */
+
+
+/* Footer & Contact Form Styling */
+footer {
+    background: #333;
+    color: #fff;
+    text-align: center;
+    padding: 20px 0;
+}
+
+.footer-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 20px 50px;
+    max-width: 1200px;
+    margin: auto;
+}
+
+.contact-form-container {
+    width: 45%;
+}
+
+#contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#contact-form input,
+#contact-form textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #555;
+    background: #333;
+    color: #f0f0f0;
+    border-radius: 5px;
+}
+
+#contact-form button {
+    background: #007bff;
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    cursor: pointer;
+    border-radius: 5px;
+    transition: background 0.3s;
+}
+
+#contact-form button:hover {
+    background: #0056b3;
+}
+
+.social-links {
+    margin-top: 0;
+}
+
+.social-links a {
+    color: #fff;
+    margin: 0 10px;
+    text-decoration: none;
+}

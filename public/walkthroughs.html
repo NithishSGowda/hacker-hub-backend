@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Walkthroughs & Write-ups</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <nav>
+            <div class="logo">
+                <a href="index.html">Hacker's Hub</a>
+            </div>
+            <ul class="nav-links">
+                <li><a href="walkthroughs.html">Walkthroughs</a></li>
+                <li><a href="labs.html">Vulnerable Labs</a></li>
+                <li id="nav-profile"><a href="profile.html">Profile</a></li>
+                <li id="nav-logout"><a href="#" id="logout-button">Logout</a></li>
+                <li id="nav-login"><a href="auth.html" class="cta-button">Login / Signup</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section id="walkthrough-list">
+            <h2>All Walkthroughs & Write-ups</h2>
+            <p>Explore detailed guides on how to find and exploit vulnerabilities.</p>
+            <div id="walkthroughs-container" class="walkthroughs-grid">
+                </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Hacker's Hub. All rights reserved.</p>
+        <div class="social-links">
+            <a href="#">Twitter</a>
+            <a href="#">GitHub</a>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', fetchWalkthroughs);
+
+        async function fetchWalkthroughs() {
+            try {
+                const response = await fetch('/api/walkthroughs');
+                const walkthroughs = await response.json();
+
+                const container = document.getElementById('walkthroughs-container');
+                container.innerHTML = '';
+
+                if (walkthroughs.length === 0) {
+                    container.innerHTML = '<p>No walkthroughs found. Be the first to submit one!</p>';
+                    return;
+                }
+
+                walkthroughs.forEach(walkthrough => {
+                    const card = document.createElement('div');
+                    card.className = 'walkthrough-card';
+                    card.innerHTML = `
+                        <h3>${walkthrough.title}</h3>
+                        <p>By: ${walkthrough.author.username}</p>
+                        <p>${walkthrough.content.substring(0, 100)}...</p>
+                        <a href="walkthrough-detail.html?id=${walkthrough._id}">Read More</a>
+                    `;
+                    container.appendChild(card);
+                });
+            } catch (error) {
+                console.error('Error fetching walkthroughs:', error);
+                alert('Could not load walkthroughs.');
+            }
+        }
+    </script>
+    <script src="script.js"></script>
+    <script>
+        // Conditional Nav Bar Logic
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('token');
+            const navProfile = document.getElementById('nav-profile');
+            const navLogout = document.getElementById('nav-logout');
+            const navLogin = document.getElementById('nav-login');
+            if (token) {
+                navProfile.style.display = 'block';
+                navLogout.style.display = 'block';
+                navLogin.style.display = 'none';
+            } else {
+                navProfile.style.display = 'none';
+                navLogout.style.display = 'none';
+                navLogin.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

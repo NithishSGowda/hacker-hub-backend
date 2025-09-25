@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Walkthrough</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="walkthrough-detail.css">
+</head>
+<body>
+
+    <header>
+        <nav>
+            <div class="logo">
+                <a href="index.html">Hacker's Hub</a>
+            </div>
+            <ul class="nav-links">
+                <li><a href="walkthroughs.html">Walkthroughs</a></li>
+                <li><a href="labs.html">Vulnerable Labs</a></li>
+                <li id="nav-profile"><a href="profile.html">Profile</a></li>
+                <li id="nav-logout"><a href="#" id="logout-button">Logout</a></li>
+                <li id="nav-login"><a href="auth.html" class="cta-button">Login / Signup</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section id="walkthrough-content">
+            <h1 id="walkthrough-title">Loading...</h1>
+            <p id="walkthrough-author-date">By: Loading... on Loading...</p>
+            <hr>
+            <div id="walkthrough-body">
+                <p>Loading...</p>
+            </div>
+        </section>
+
+        <section id="comments-section">
+            <h2>Comments</h2>
+            <div id="comments-list">
+                </div>
+            
+            <form id="comment-form">
+                <textarea id="comment-text" placeholder="Write a comment..." rows="5" required></textarea>
+                <button type="submit">Post Comment</button>
+            </form>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Hacker's Hub. All rights reserved.</p>
+        <div class="social-links">
+            <a href="#">Twitter</a>
+            <a href="#">GitHub</a>
+        </div>
+    </footer>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const walkthroughId = urlParams.get('id');
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchWalkthroughDetails();
+            fetchComments();
+        });
+
+        async function fetchWalkthroughDetails() {
+            try {
+                const response = await fetch(`/api/walkthroughs/${walkthroughId}`);
+                const walkthrough = await response.json();
+
+                document.getElementById('walkthrough-title').textContent = walkthrough.title;
+                document.getElementById('walkthrough-author-date').textContent = `By: ${walkthrough.author.username} on ${new Date(walkthrough.date).toLocaleDateString()}`;
+                
+                // --- CRUCIAL CHANGE: Use innerHTML to render rich text ---
+                document.getElementById('walkthrough-body').innerHTML = walkthrough.content;
+            } catch (error) {
+                console.error('Error fetching walkthrough details:', error);
+                document.getElementById('walkthrough-title').textContent = 'Walkthrough Not Found';
+                document.getElementById('walkthrough-body').innerHTML = 'Could not load walkthrough details.';
+            }
+        }
+
+        async function fetchComments() {
+            try {
+                const response = await fetch(`/api/walkthroughs/${walkthroughId}/comments`);
+                const comments = await response.json();
+
+                const commentsList = document.getElementById('comments-list');
+                commentsList.innerHTML = '';
+
+                if (comments.length === 0) {
+                    commentsList.innerHTML = '<p>No comments yet. Be the first to comment!</p>';
+                    return;
+                }
+
+                comments.forEach(comment => {
+                    const commentElement = document.createElement('div');
+                    commentElement.className = 'comment-item';
+                    commentElement.innerHTML = `
+                        <strong>${comment.author.username}</strong>
+                        <span> - ${new Date(comment.date).toLocaleString()}</span>
+                        <p>${comment.text}</p>
+                    `;
+                    commentsList.appendChild(commentElement);
+                });
+            } catch (error) {
+                console.error('Error fetching comments:', error);
+            }
+        }
+
+        const commentForm = document.getElementById('comment-form');
+        commentForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            const token = localStorage.getItem('token');
+            if (!token) {
+                alert('You must be logged in to comment.');
+                return;
+            }
+
+            const commentText = document.getElementById('comment-text').value;
+            const data = { text: commentText };
+
+            try {
+                const response = await fetch(`/api/walkthroughs/${walkthroughId}/comments`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(data),
+                });
+                
+                const result = await response.json();
+                alert(result.message);
+
+                if (response.ok) {
+                    document.getElementById('comment-text').value = '';
+                    fetchComments(); // Refresh comments
+                }
+            } catch (error) {
+                console.error('Error posting comment:', error);
+            }
+        });
+    </script>
+    <script src="script.js"></script>
+    <script>
+        // Conditional Nav Bar Logic
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('token');
+            const navProfile = document.getElementById('nav-profile');
+            const navLogout = document.getElementById('nav-logout');
+            const navLogin = document.getElementById('nav-login');
+            if (token) {
+                navProfile.style.display = 'block';
+                navLogout.style.display = 'block';
+                navLogin.style.display = 'none';
+            } else {
+                navProfile.style.display = 'none';
+                navLogout.style.display = 'none';
+                navLogin.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

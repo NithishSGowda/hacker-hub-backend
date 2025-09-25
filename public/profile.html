@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="profile.css">
+</head>
+<body>
+
+    <header>
+        <nav>
+            <div class="logo">
+                <a href="index.html">Hacker's Hub</a>
+            </div>
+            <ul class="nav-links">
+                <li><a href="walkthroughs.html">Walkthroughs</a></li>
+                <li><a href="labs.html">Vulnerable Labs</a></li>
+                <li id="nav-profile"><a href="profile.html">Profile</a></li>
+                <li id="nav-logout"><a href="#" id="logout-button">Logout</a></li>
+                <li id="nav-login"><a href="auth.html" class="cta-button">Login / Signup</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="profile-main">
+        <section id="profile-container">
+            <div class="profile-header">
+                
+                <div class="profile-pic-wrapper">
+                    <img src="https://via.placeholder.com/150" alt="Profile Picture" class="profile-pic" id="profile-pic">
+                    
+                    <form id="picture-upload-form" enctype="multipart/form-data">
+                        <input type="file" id="profile-pic-input" name="profilePic" accept="image/*" required>
+                        <button type="submit" id="upload-pic-button">Upload Picture</button>
+                    </form>
+                </div>
+                
+                <div class="profile-info">
+                    <h1 id="profile-username">Loading...</h1>
+                    <p class="username" id="profile-email">Loading...</p>
+                    <p class="bio" id="profile-bio">Loading...</p>
+                    <button id="edit-profile-button">Edit Profile</button>
+                </div>
+            </div>
+            
+            <form id="edit-profile-form" class="edit-form hidden">
+                <h2>Update Profile</h2>
+                <label for="new-username">Username:</label>
+                <input type="text" id="new-username" name="newUsername" placeholder="Enter new username">
+                <label for="new-bio">Bio:</label>
+                <textarea id="new-bio" name="newBio" rows="4" placeholder="Update your bio here..."></textarea>
+                <button type="submit">Save Changes</button>
+                <button type="button" id="cancel-edit">Cancel</button>
+            </form>
+
+            <div class="profile-stats">
+                <div class="stat-item">
+                    <h3 id="walkthroughs-count">0</h3>
+                    <p>Walkthroughs</p>
+                </div>
+                <div class="stat-item">
+                    <h3>$0+</h3>
+                    <p>Total Bounties</p>
+                </div>
+            </div>
+
+            <div class="profile-content">
+                <div class="content-section">
+                    <h2>My Walkthroughs</h2>
+                    <div id="my-walkthroughs-container" class="walkthroughs-grid">
+                        </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Hacker's Hub. All rights reserved.</p>
+        <div class="social-links">
+            <a href="#">Twitter</a>
+            <a href="#">GitHub</a>
+        </div>
+    </footer>
+
+    <script src="profile.js"></script>
+    <script src="script.js"></script>
+    <script>
+        // Conditional Nav Bar Logic
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('token');
+            const navProfile = document.getElementById('nav-profile');
+            const navLogout = document.getElementById('nav-logout');
+            const navLogin = document.getElementById('nav-login');
+            if (token) {
+                if (navProfile) navProfile.style.display = 'block';
+                if (navLogout) navLogout.style.display = 'block';
+                if (navLogin) navLogin.style.display = 'none';
+            } else {
+                if (navProfile) navProfile.style.display = 'none';
+                if (navLogout) navLogout.style.display = 'none';
+                if (navLogin) navLogin.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>
